@@ -3,61 +3,66 @@
 <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Logs</title>
-      <link rel="stylesheet" href="../css/log.css">
+      <title>Logs | Medical Drone Delivery</title>
       <link rel="stylesheet" href="../css/global.css">
+      <link rel="stylesheet" href="../css/log.css">
+      <script src="../scripts/log.js" defer></script>
 </head>
-<nav>
-      <div class="menu">
-            <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
-            <button class="menu-button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">DashBoard</span></button>
-            <button class="menu-button"  disabled ><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
-            <button class="menu-button" onclick="window.location.href='setting.html'"><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
-            <button class="menu-button" onclick="window.location.href='account.html'"><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>      
-      </div>
-</nav>
 <body>
-      <div class="outer-contain">
-            <div class="log-panel panel">
+      <nav aria-label="Primary navigation">
+            <div class="menu">
+                  <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
+                  <button class="menu-button" type="button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">Dashboard</span></button>
+                  <button class="menu-button" type="button" disabled aria-current="page"><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
+                  <button class="menu-button" type="button" onclick="window.location.href='setting.html'"><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
+                  <button class="menu-button" type="button" onclick="window.location.href='account.html'"><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>
+            </div>
+      </nav>
+
+      <main class="outer-contain">
+            <section class="log-panel panel" aria-labelledby="log-title">
                   <div class="log-header">
                         <div>
                               <p class="eyebrow">ACTIVITY</p>
-                              <h2 class="panel-title">Logs</h2>
+                              <h1 class="panel-title" id="log-title">Logs</h1>
+                              <p class="log-meta">
+                                    <span id="log-summary">Loading events…</span>
+                                    <span class="log-status" id="log-status" role="status">Connecting…</span>
+                              </p>
                         </div>
                         <div class="log-filters">
-                              <input class="field" type="search" placeholder="Search drone or event" aria-label="Search logs">
-                              <select class="field" aria-label="Filter by event type">
-                                    <option>All events</option>
-                                    <option>Telemetry</option>
-                                    <option>Decision</option>
-                                    <option>Approval</option>
-                                    <option>Alert</option>
+                              <input class="field" id="log-search" type="search" placeholder="Search drone or event" aria-label="Search logs">
+                              <select class="field" id="log-type" aria-label="Filter by event type">
+                                    <option value="">All events</option>
+                                    <option value="delivery">Delivery</option>
+                                    <option value="alert">Connectivity</option>
+                              </select>
+                              <select class="field" id="log-level" aria-label="Filter by status">
+                                    <option value="">All statuses</option>
+                                    <option value="info">Info</option>
+                                    <option value="ok">OK</option>
+                                    <option value="alert">Alert</option>
                               </select>
                         </div>
                   </div>
 
-                  <table class="log-table">
-                        <thead>
-                              <tr>
-                                    <th>Time</th>
-                                    <th>Drone</th>
-                                    <th>Event</th>
-                                    <th>Detail</th>
-                                    <th>Status</th>
-                              </tr>
-                        </thead>
-                        <tbody>
-                              <!--dynamic fill with js and below is a temp for each-->
-                              <tr>
-                                    <td>time</td>
-                                    <td>drone</td>
-                                    <td>event</td>
-                                    <td>detail</td>
-                                    <td><span class="badge">status</span></td> <!--badge-ok / badge-alert for colour-->
-                              </tr>
-                        </tbody>
-                  </table>
-            </div>
-      </div>
+                  <div class="log-table-wrap">
+                        <table class="log-table">
+                              <thead>
+                                    <tr>
+                                          <th scope="col">Time</th>
+                                          <th scope="col">Drone</th>
+                                          <th scope="col">Event</th>
+                                          <th scope="col">Detail</th>
+                                          <th scope="col">Status</th>
+                                    </tr>
+                              </thead>
+                              <tbody id="log-body" aria-live="polite">
+                                    <tr><td class="log-empty" colspan="5">Loading events…</td></tr>
+                              </tbody>
+                        </table>
+                  </div>
+            </section>
+      </main>
 </body>
 </html>

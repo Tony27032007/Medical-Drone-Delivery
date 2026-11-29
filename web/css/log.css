@@ -5,9 +5,13 @@
       display: flex;
       justify-content: center;
 }
+/* header stays put, only the table scrolls */
 .log-panel{
       width: 85vw;
       height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
 }
 .log-header{
       display: flex;
@@ -15,11 +19,30 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 1rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.5rem;
+}
+.log-meta{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0;
+      color: #6b7d8b;
+      font-size: 0.8rem;
+}
+.log-status{
+      color: #2f7d69;
+}
+.log-status.is-error{
+      color: #a33b37;
 }
 .log-filters{
       display: flex;
       gap: 0.5rem;
+}
+.log-table-wrap{
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
 }
 
 /* each row looks like a white .item card: border-spacing puts a gap between rows */
@@ -30,7 +53,11 @@
       font-size: 0.85rem;
 }
 .log-table th{
-      padding: 0 0.9rem;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 0.5rem 0.9rem;
+      background-color: aliceblue;
       color: #6b7d8b;
       font-size: 0.72rem;
       letter-spacing: 0.08em;
@@ -43,9 +70,15 @@
 }
 .log-table td:first-child{
       border-radius: 1rem 0 0 1rem;
+      white-space: nowrap;
 }
 .log-table td:last-child{
       border-radius: 0 1rem 1rem 0;
+}
+.log-table td.log-empty{
+      border-radius: 1rem;
+      color: #6b7d8b;
+      text-align: center;
 }
 
 @media (max-width: 50rem) {
