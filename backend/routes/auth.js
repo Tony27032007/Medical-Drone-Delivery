@@ -324,6 +324,7 @@ export function getAuthenticatedUser(req) {
     return {
         email: session.email,
         signedInAt: new Date(session.expires_at - SESSION_TTL_MS).toISOString(),
+        expiresAt: new Date(session.expires_at).toISOString(),
     };
 }
 

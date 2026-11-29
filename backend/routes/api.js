@@ -17,6 +17,7 @@ export async function HandleAPIs(req, res, url) {
         "/api/notification-destination": NotificationHandler,
         "/api/drones": GetDrones,
         "/api/events": GetEvents,
+        "/api/system-status": GetSystemStatus,
     };
     const handler = routes[url];
     if (!handler) {
@@ -68,6 +69,83 @@ export function GetEvents(req, res) {
 }
 
 const NOTIFICATION_DESTINATION = null;
+
+const SIMULATOR_TICK_MS = Number(process.env.SIMULATOR_TICK_MS) || 2000;
+
+function formatUptime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
+}
+
+// Handler for the route: /api/system-status
+// Read-only health summary for the Settings page. Reports only whether
+// credentials are set, never their values.
+/**
+ * @param { IncomingMessage } req
+ * @param { ServerResponse } res
+ */
+export function GetSystemStatus(req, res) {
+    if (req.method !== "GET") {
+        sendJson(res, 405, { error: "Method not allowed." });
+        return;
+    }
+
+    const drones = getDrones();
+    const offline = drones.filter((drone) => drone.connection === "offline").length;
+    const newestUpdate = Math.max(
+        0,
+        ...drones.map((drone) => Date.parse(drone.lastSeen) || 0),
+    );
+    const simulatorRunning =
+        drones.length > 0 &&
+        Date.now() - newestUpdate < Math.max(SIMULATOR_TICK_MS * 3, 10_000);
+    const telstraConfigured = Boolean(process.env.CLIENT_ID && process.env.CLIENT_SECRET);
+
+    sendJson(res, 200, {
+        checkedAt: new Date().toISOString(),
+        services: [
+            {
+                name: "Application server",
+                detail: `Running for ${formatUptime(Math.floor(process.uptime()))}`,
+                status: "ok",
+                label: "Online",
+            },
+            {
+                name: "Drone simulator",
+                detail: simulatorRunning
+                    ? `${drones.length} drones · ${offline} offline`
+                    : "No recent updates from the simulated fleet",
+                status: simulatorRunning ? "ok" : "alert",
+                label: simulatorRunning ? "Running" : "Stopped",
+            },
+            {
+                name: "Telstra network APIs",
+                detail: telstraConfigured
+                    ? "Client credentials are set"
+                    : "CLIENT_ID and CLIENT_SECRET are not set; using the simulator",
+                status: telstraConfigured ? "ok" : "info",
+                label: telstraConfigured ? "Configured" : "Not configured",
+            },
+            {
+                name: "Google geocoding",
+                detail: process.env.GOOGLE_API_KEY
+                    ? "API key is set"
+                    : "GOOGLE_API_KEY is not set",
+                status: process.env.GOOGLE_API_KEY ? "ok" : "info",
+                label: process.env.GOOGLE_API_KEY ? "Configured" : "Not configured",
+            },
+            {
+                name: "Loss-of-connectivity alerts",
+                detail: NOTIFICATION_DESTINATION
+                    ? "Telstra sends alerts to this server"
+                    : "No notification address is set yet",
+                status: NOTIFICATION_DESTINATION ? "ok" : "info",
+                label: NOTIFICATION_DESTINATION ? "Configured" : "Not configured",
+            },
+        ],
+    });
+}
 
 // Devices keyed by MSISDN
 const devices = new Map();

@@ -3,92 +3,102 @@
 <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Settings</title>
-      <link rel="stylesheet" href="../css/setting.css">
+      <title>Settings | Medical Drone Delivery</title>
       <link rel="stylesheet" href="../css/global.css">
+      <link rel="stylesheet" href="../css/setting.css">
+      <script src="../scripts/setting.js" defer></script>
 </head>
-<nav>
-      <div class="menu">
-            <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
-            <button class="menu-button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">DashBoard</span></button>
-            <button class="menu-button" onclick="window.location.href='log.html'"><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
-            <button class="menu-button" disabled><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
-            <button class="menu-button" onclick="window.location.href='account.html'"><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>      
-      </div>
-</nav>
 <body>
-      <div class="outer-contain">
-            <div class="setting-panel panel">
+      <nav aria-label="Primary navigation">
+            <div class="menu">
+                  <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
+                  <button class="menu-button" type="button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">Dashboard</span></button>
+                  <button class="menu-button" type="button" onclick="window.location.href='log.html'"><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
+                  <button class="menu-button" type="button" disabled aria-current="page"><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
+                  <button class="menu-button" type="button" onclick="window.location.href='account.html'"><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>
+            </div>
+      </nav>
+
+      <main class="outer-contain">
+            <form class="setting-panel panel" id="settings-form" aria-labelledby="preferences-title">
                   <p class="eyebrow">PREFERENCES</p>
-                  <h2 class="panel-title">Notifications</h2>
+                  <h1 class="panel-title" id="preferences-title">Notifications</h1>
                   <div class="item">
                         <div class="content">
-                              <h3>Connectivity alerts</h3>
+                              <h3><label for="notify-connectivity">Connectivity alerts</label></h3>
                               <h4>When a drone loses network connection</h4>
                         </div>
-                        <input class="toggle" type="checkbox" aria-label="Connectivity alerts" checked>
+                        <input class="toggle" type="checkbox" id="notify-connectivity" name="notifyConnectivity">
                   </div>
                   <div class="item">
                         <div class="content">
-                              <h3>Approval requests</h3>
+                              <h3><label for="notify-approvals">Approval requests</label></h3>
                               <h4>When an action is waiting for approval</h4>
                         </div>
-                        <input class="toggle" type="checkbox" aria-label="Approval requests" checked>
+                        <input class="toggle" type="checkbox" id="notify-approvals" name="notifyApprovals">
                   </div>
                   <div class="item">
                         <div class="content">
-                              <h3>Delivery completed</h3>
+                              <h3><label for="notify-delivery">Delivery completed</label></h3>
                               <h4>When a drone arrives at its destination</h4>
                         </div>
-                        <input class="toggle" type="checkbox" aria-label="Delivery completed">
+                        <input class="toggle" type="checkbox" id="notify-delivery" name="notifyDelivery">
                   </div>
 
                   <h2 class="panel-title section-gap">Dashboard</h2>
                   <div class="item">
                         <div class="content">
-                              <h3>Location refresh</h3>
+                              <h3><label for="refresh-seconds">Location refresh</label></h3>
                               <h4>How often drone positions update</h4>
                         </div>
-                        <select class="field" aria-label="Location refresh">
-                              <option>5 seconds</option>
-                              <option>15 seconds</option>
-                              <option>30 seconds</option>
+                        <select class="field" id="refresh-seconds" name="refreshSeconds">
+                              <option value="2">2 seconds (live)</option>
+                              <option value="5">5 seconds</option>
+                              <option value="15">15 seconds</option>
+                              <option value="30">30 seconds</option>
                         </select>
                   </div>
-            </div>
 
-            <div class="setting-panel panel">
+                  <p class="setting-note">Preferences are saved on this browser.</p>
+                  <div class="setting-actions">
+                        <p class="form-message" id="settings-message" role="status" aria-live="polite"></p>
+                        <button class="btn" type="button" id="reset-settings">Reset to defaults</button>
+                        <button class="btn" type="submit" id="save-settings" disabled>Save changes</button>
+                  </div>
+            </form>
+
+            <section class="setting-panel panel" aria-labelledby="security-title">
                   <p class="eyebrow">SECURITY</p>
-                  <h2 class="panel-title">Sign-in</h2>
+                  <h2 class="panel-title" id="security-title">Sign-in</h2>
                   <div class="item">
                         <div class="content">
                               <h3>Two-factor authentication</h3>
-                              <h4>Authenticator app</h4>
+                              <h4>Authenticator app · required for every account</h4>
                         </div>
                         <span class="badge badge-ok">On</span>
                   </div>
                   <div class="item">
                         <div class="content">
                               <h3>Session</h3>
-                              <h4>Ends when this tab is closed</h4>
+                              <h4 id="session-detail">Ends when this tab is closed</h4>
                         </div>
+                        <span class="badge badge-ok">Active</span>
                   </div>
 
-                  <h2 class="panel-title section-gap">System</h2>
-                  <!--dynamic fill with js and below is a temp for each-->
-                  <div class="item">
-                        <div class="content">
-                              <h3>service</h3>
-                              <h4>detail</h4>
-                        </div>
-                        <span class="badge">status</span> <!--badge-ok / badge-alert for colour-->
+                  <div class="section-heading section-gap">
+                        <h2 class="panel-title">System</h2>
+                        <button class="btn" type="button" id="refresh-status">Check again</button>
                   </div>
+                  <div id="system-status" aria-live="polite">
+                        <p class="setting-note">Checking services…</p>
+                  </div>
+                  <p class="setting-note" id="status-checked"></p>
 
                   <div class="setting-actions">
-                        <button class="btn" onclick="">Save changes</button> <!--click and save settings-->
-                        <button class="btn btn-decline" onclick="">Sign out</button> <!--click and sign out-->
+                        <p class="form-message" id="signout-message" role="status" aria-live="polite"></p>
+                        <button class="btn btn-decline" type="button" id="sign-out">Sign out</button>
                   </div>
-            </div>
-      </div>
+            </section>
+      </main>
 </body>
 </html>

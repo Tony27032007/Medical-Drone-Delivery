@@ -4,6 +4,7 @@
       margin: 0 auto;
       display: flex;
       justify-content: space-evenly;
+      gap: 1rem;
 }
 .setting-panel{
       width: 40vw;
@@ -12,17 +13,46 @@
 .section-gap{
       margin-top: 1.5rem;
 }
+.section-heading{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+}
+.section-heading .panel-title{
+      margin: 0;
+}
+.item label{
+      cursor: pointer;
+}
 .toggle{
       width: 1.2rem;
       height: 1.2rem;
+      flex-shrink: 0;
       accent-color: #176f91;
       cursor: pointer;
+}
+.setting-note{
+      margin: 0.5rem 0 0;
+      color: #6b7d8b;
+      font-size: 0.75rem;
 }
 .setting-actions{
       display: flex;
       justify-content: flex-end;
+      align-items: center;
       gap: 0.5rem;
       margin-top: 1.5rem;
+}
+.form-message{
+      flex: 1;
+      margin: 0;
+      color: #2f7d69;
+      font-size: 0.82rem;
+}
+.form-message.error{
+      color: #a33b37;
 }
 
 @media (max-width: 50rem) {
@@ -30,10 +60,15 @@
             height: auto;
             flex-direction: column;
             align-items: center;
-            gap: 1rem;
       }
       .setting-panel{
             width: 90vw;
             height: auto;
+      }
+      .setting-actions{
+            flex-wrap: wrap;
+      }
+      .form-message{
+            flex-basis: 100%;
       }
 }
