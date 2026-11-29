@@ -1,3 +1,5 @@
+/* Dashboard page layout and content styles (navbar styles are in global.css) */
+
 .dash-map{
       background-image: url(../resource/Gemini_Generated_Image_wntgbmwntgbmwntg.jpg);
       background-position: center;
@@ -79,14 +81,6 @@ body {
     flex-direction: column;
     min-height: 100vh;
     margin: 0;
-}
-
-/* Navigation occupies its own space */
-nav {
-    position: relative;
-    flex: 0 0 auto;
-    width: 100%;
-    z-index: 10;
 }
 
 /* Map occupies the remaining space */
