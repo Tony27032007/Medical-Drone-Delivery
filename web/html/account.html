@@ -12,7 +12,7 @@
       <nav aria-label="Primary navigation">
             <div class="menu">
                   <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
-                  <button class="menu-button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">DashBoard</span></button>
+                  <button class="menu-button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">Dashboard</span></button>
                   <button class="menu-button" onclick="window.location.href='log.html'"><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
                   <button class="menu-button" onclick="window.location.href='setting.html'"><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
                   <button class="menu-button" disabled aria-current="page"><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>
@@ -28,6 +28,7 @@
                   </div>
                   <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp" hidden>
                   <button class="btn" type="button" id="change-photo">Change photo</button>
+                  <p class="eyebrow photo-note">Saved on this browser only</p>
             </div>
 
             <div class="info panel">
@@ -45,7 +46,7 @@
                         </label>
                         <label class="detail-field" for="phone">
                               <span>Phone</span>
-                              <input class="field" id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" required>
+                              <input class="field" id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" pattern="[0-9+\(\)\-\s]{6,40}" title="Digits, spaces, +, - and brackets only" required>
                         </label>
                         <label class="detail-field" for="email">
                               <span>Email</span>
@@ -61,7 +62,7 @@
                   <h2 class="panel-title section-gap">Recent sign-ins</h2>
                   <div class="item">
                         <div class="content">
-                              <h3 id="sign-in-time">This session</h3>
+                              <h3 id="sign-in-time">Signed in</h3>
                               <h4>Current browser tab</h4>
                         </div>
                         <span class="badge badge-ok">Active</span>

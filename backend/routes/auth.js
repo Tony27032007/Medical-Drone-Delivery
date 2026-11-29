@@ -321,7 +321,10 @@ export function getAuthenticatedUser(req) {
     if (!token || !/^[a-f\d]{64}$/i.test(token)) return null;
     const session = findSession.get(sessionTokenHash(token), Date.now());
     if (!session || !isAllowedEmail(session.email)) return null;
-    return { email: session.email };
+    return {
+        email: session.email,
+        signedInAt: new Date(session.expires_at - SESSION_TTL_MS).toISOString(),
+    };
 }
 
 function getTabSessionId(req) {

@@ -1,3 +1,4 @@
+(() => {
 const tabSessionId = sessionStorage.getItem("mdd_tab_session");
 const requestedTabId = new URLSearchParams(location.search).get("tab");
 
@@ -56,3 +57,4 @@ if (!tabSessionId || requestedTabId !== tabSessionId) {
         true,
     );
 }
+})();
