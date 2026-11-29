@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { IncomingMessage, ServerResponse } from "node:http";
 import {
     SubscriptionsAPI,
@@ -6,6 +7,8 @@ import {
     GetAddressAPI,
 } from "./externalApis.js";
 import { getDrones, getEvents } from "../simulator.js";
+
+const POLLING_RATE = process.env.POLLING_RATE;
 
 // API Handler
 export async function HandleAPIs(req, res, url) {
@@ -128,7 +131,7 @@ function dispatchDrone() {
  * @param { import("node:http").IncomingMessage } req
  * @param { import("node:http").ServerResponse } res
  */
-export function GetLocationData(req, res) {
+export function GetLocationData(req, res, dummy=false) {
     res.writeHead(200, {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
@@ -144,9 +147,12 @@ export function GetLocationData(req, res) {
         clearTimeout(timeout);
     });
 
-    async function poll() {
+    async function poll(dummy=false) {
         if (closed) return;
+        
+        if (dummy = true) {
 
+        }
         try {
             // Retrieve locations for all registered devices
             const devLocations = await Promise.all(
@@ -207,12 +213,12 @@ export function GetLocationData(req, res) {
 
         // Schedule next poll
         if (!closed && !res.destroyed) {
-            timeout = setTimeout(poll, 5000);
+            timeout = setTimeout(poll, POLLING_RATE);
         }
     }
 
     // Start polling
-    poll();
+    poll(dummy=dummy);
 }
 
 // Handler for the route: /notification-destination
