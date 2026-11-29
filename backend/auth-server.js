@@ -1,5 +1,9 @@
 import http from "node:http";
 import { HandlePages } from "./routes/pages.js";
+import { startSimulator } from "./simulator.js";
+
+// Start the simulated drone fleet so /api/drones and /api/events have data
+startSimulator();
 
 const {
     getAuthenticatedTabUser,
