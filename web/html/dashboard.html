@@ -1,96 +1,69 @@
-
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <meta name="theme-color" content="#f3f8fc">
     <title>Medical Drone Delivery | Dashboard</title>
-
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/dashboard.css">
-
     <script type="module" src="../scripts/getLocationData.js"></script>
 </head>
-<nav>
-      <div class="menu">
+<body>
+    <nav aria-label="Main navigation">
+        <div class="menu">
             <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
-            <button class="menu-button" disabled><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">DashBoard</span></button>
+            <button class="menu-button" disabled aria-current="page"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">Dashboard</span></button>
             <button class="menu-button" onclick="window.location.href='log.html'"><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
             <button class="menu-button" onclick="window.location.href='setting.html'"><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
             <button class="menu-button" onclick="window.location.href='account.html'"><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>
-      </div>
-</nav>
-
-<body>
-      <div class="outer-contain">
-            <div class="dash-map">
-                  <div class="dash-map" id="map"></div>
-            </div>
-
-            <div class="half">
-                  <div class="notification panel">
-                        <h2 class="panel-title">Notifications</h2>
-                        <!--dynamic fill with js and below is a temp for each-->
-                        <div class="message item">
-                              <div class="content">
-                                    <h3>title</h3>
-                                    <h4>body</h4>
-                              </div>
-                              <div class="item-actions">
-                                    <p>time</p>
-                                    <button class="btn" onclick="" aria-label="Dismiss">&times;</button> <!--click and this message is deleted-->
-                              </div>
-                        </div>
-                  </div>
-                  <div class="approve-center panel">
-                        <h2 class="panel-title">Approval requests</h2>
-                        <!--dynamic fill with js and below is a temp for each-->
-                        <div class="request item">
-                              <div class="content">
-                                    <h3>request</h3>
-                                    <h4>detail</h4>
-                              </div>
-                              <div class="item-actions">
-                                    <button class="btn btn-decline" onclick="">X</button> <!--click and decline-->
-                                    <button class="btn btn-approve" onclick="">OK</button> <!--click and approve-->
-                              </div>
-                        </div>
-                  </div>
-                  <div class="general-info panel">
-                        <h2 class="panel-title">Fleet status</h2>
-                        <!--dynamic fill with js and below is a temp for each-->
-                        <div class="info-row item">
-                              <h4>label</h4>
-                              <h3>value</h3>
-                        </div>
-                  </div>
-            </div>
-      </div>
-    <nav>
-        <div class="menu">
-            <img class="menu-img" src="../resource/bars-solid-full.svg" alt="">
-
-            <button class="menu-button" disabled>
-                <img src="../resource/house-solid-full.svg" alt="">
-                <span class="reveal">Dashboard</span>
-            </button>
-
-            <button class="menu-button" onclick="window.location.href='log.html'">
-                <img src="../resource/clock-rotate-left-solid-full.svg" alt="">
-                <span class="reveal">Logs</span>
-            </button>
-
-            <button class="menu-button" onclick="window.location.href='setting.html'">
-                <img src="../resource/gear-solid-full.svg" alt="">
-                <span class="reveal">Settings</span>
-            </button>
-
-            <button class="menu-button" onclick="window.location.href='account.html'">
-                <img src="../resource/user-solid-full.svg" alt="">
-                <span class="reveal">Account</span>
-            </button>
         </div>
     </nav>
+
+    <main class="dashboard-layout">
+        <section class="map-panel panel" aria-labelledby="map-title">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">LIVE SIMULATION</p>
+                    <h1 class="panel-title" id="map-title">Drone locations</h1>
+                </div>
+                <span class="connection-state" id="connection-state" role="status">Connecting…</span>
+            </div>
+            <div id="map" aria-label="Map showing simulated drone locations"></div>
+            <p class="map-fallback" id="map-fallback" hidden>Map unavailable. Fleet locations are still listed alongside.</p>
+        </section>
+
+        <aside class="dashboard-sidebar">
+            <section class="panel fleet-summary" aria-labelledby="fleet-summary-title">
+                <div class="panel-heading">
+                    <h2 class="panel-title" id="fleet-summary-title">Fleet overview</h2>
+                    <span class="updated-at" id="updated-at">Waiting for data</span>
+                </div>
+                <div class="summary-grid" aria-live="polite">
+                    <div class="summary-card"><span>Total drones</span><strong id="total-drones">—</strong></div>
+                    <div class="summary-card"><span>In flight</span><strong id="active-drones">—</strong></div>
+                    <div class="summary-card"><span>Offline</span><strong id="offline-drones">—</strong></div>
+                </div>
+                <p class="dashboard-message" id="dashboard-message" role="status" hidden></p>
+            </section>
+
+            <section class="panel fleet-panel" aria-labelledby="fleet-title">
+                <h2 class="panel-title" id="fleet-title">Fleet status</h2>
+                <div class="live-list" id="fleet-list" aria-live="polite">
+                    <p class="empty-state">Loading simulated drones…</p>
+                </div>
+            </section>
+
+            <section class="panel events-panel" aria-labelledby="events-title">
+                <div class="panel-heading">
+                    <h2 class="panel-title" id="events-title">Recent events</h2>
+                    <span class="live-indicator">Live</span>
+                </div>
+                <div class="live-list" id="event-list" aria-live="polite">
+                    <p class="empty-state">Waiting for simulator events…</p>
+                </div>
+            </section>
+        </aside>
+    </main>
 </body>
 </html>

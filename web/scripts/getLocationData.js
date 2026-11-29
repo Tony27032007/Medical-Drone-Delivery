@@ -1,204 +1,301 @@
-const tabSessionId = sessionStorage.getItem("mdd_tab_session");
-const locationsUrl = new URL("/api/device-locations", location.origin);
-if (tabSessionId) locationsUrl.searchParams.set("tab", tabSessionId);
-const source = new EventSource(locationsUrl);
-const GOOGLE_API_KEY = "AIzaSyBpr3lDoX-eZ0zcNjrphmrU7BoHU6-8hz8";
-
-document.addEventListener("DOMContentLoaded", async () => {
-    // Store map objects
-    let map;
-    let infoWindow;
-
-    // Store markers indexed by device identifier
-    const markers = new Map();
-
+// Refresh rate chosen on the Settings page (saved in this browser); 2 s by default
+const REFRESH_CHOICES_SECONDS = [2, 5, 15, 30];
+const API_REFRESH_MS = (() => {
     try {
-        // Load Google Maps API
-        await loadGoogleMaps();
-
-        // Import Google Maps libraries
-        const { Map, InfoWindow } = await google.maps.importLibrary("maps");
-
-        const { AdvancedMarkerElement, PinElement } =
-            await google.maps.importLibrary("marker");
-
-        // Initialize map
-        map = new Map(document.getElementById("map"), {
-            zoom: 14,
-            center: { lat: -37.818271, lng: 144.967062 },
-        });
-
-        infoWindow = new InfoWindow();
-
-        // Update markers based on incoming locations
-        function updateLocations(locations) {
-            if (!Array.isArray(locations)) {
-                console.error("Expected an array of locations");
-                return;
-            }
-
-            locations.forEach((loc) => {
-                if (!loc.device || !loc.location) {
-                    return;
-                }
-
-                const device = String(loc.device);
-
-                const position = {
-                    lat: Number(loc.location.latitude),
-                    lng: Number(loc.location.longitude),
-                };
-
-                // Validate coordinates
-                if (
-                    !Number.isFinite(position.lat) ||
-                    !Number.isFinite(position.lng) ||
-                    position.lat < -90 ||
-                    position.lat > 90 ||
-                    position.lng < -180 ||
-                    position.lng > 180
-                ) {
-                    console.warn("Invalid coordinates for:", device);
-                    return;
-                }
-
-                // Check if marker already exists
-                let marker = markers.get(device);
-
-                if (marker) {
-                    // Move existing marker
-                    marker.position = position;
-                } else {
-                    // Create new marker
-                    const pin = new PinElement({
-                        background: "#1a73e8",
-                        borderColor: "#ffffff",
-                        glyphColor: "#ffffff",
-                    });
-
-                    marker = new AdvancedMarkerElement({
-                        map,
-                        position,
-                        title: device,
-                        content: pin.element,
-                    });
-
-                    // Open info window when clicked
-                    marker.addListener("click", () => {
-                        infoWindow.setContent(
-                            `<strong>${escapeHTML(device)}</strong>`,
-                        );
-
-                        infoWindow.open({
-                            map,
-                            anchor: marker,
-                        });
-                    });
-
-                    // Store marker
-                    markers.set(device, marker);
-                }
-            });
-        }
-
-        // Escape HTML to prevent injection
-        function escapeHTML(value) {
-            return value.replace(
-                /[&<>"']/g,
-                (char) =>
-                    ({
-                        "&": "&amp;",
-                        "<": "&lt;",
-                        ">": "&gt;",
-                        '"': "&quot;",
-                        "'": "&#39;",
-                    })[char],
-            );
-        }
-
-        // Connect to SSE endpoint
-        const source = new EventSource("/api/device-locations");
-
-        source.addEventListener("tick", (event) => {
-            try {
-                const data = JSON.parse(event.data);
-                updateLocations(data);
-            } catch (error) {
-                console.error("Invalid location data:", error);
-            }
-        });
-
-        source.onerror = () => {
-            console.log(
-                "SSE connection issue. Ready state:",
-                source.readyState,
-            );
-        };
-
-        // Optional: close connection when leaving page
-        window.addEventListener("beforeunload", () => {
-            source.close();
-        });
-    } catch (error) {
-        console.error("Dashboard initialization failed:", error);
+        const seconds = Number(JSON.parse(localStorage.getItem("mdd_settings"))?.refreshSeconds);
+        return REFRESH_CHOICES_SECONDS.includes(seconds) ? seconds * 1000 : 2000;
+    } catch {
+        return 2000;
     }
-});
+})();
+const EVENT_LIMIT = 25;
+const GOOGLE_MAPS_API_KEY = "AIzaSyBpr3lDoX-eZ0zcNjrphmrU7BoHU6-8hz8";
 
-// Load Google Maps JavaScript API
-function loadGoogleMaps() {
-    const g = {
-        key: GOOGLE_API_KEY,
-        v: "weekly",
-    };
+const elements = {
+    connection: document.querySelector("#connection-state"),
+    updatedAt: document.querySelector("#updated-at"),
+    totalDrones: document.querySelector("#total-drones"),
+    activeDrones: document.querySelector("#active-drones"),
+    offlineDrones: document.querySelector("#offline-drones"),
+    dashboardMessage: document.querySelector("#dashboard-message"),
+    fleetList: document.querySelector("#fleet-list"),
+    eventList: document.querySelector("#event-list"),
+    mapFallback: document.querySelector("#map-fallback"),
+};
 
-    const p = "The Google Maps JavaScript API";
-    const c = "google";
-    const l = "importLibrary";
-    const q = "__ib__";
-    const m = document;
-    const b = window;
+const tabSessionId =
+    sessionStorage.getItem("mdd_tab_session") ??
+    new URLSearchParams(location.search).get("tab");
+const mapMarkers = new Map();
+let map;
+let infoWindow;
+let hasCenteredMap = false;
+let refreshInProgress = false;
 
-    let h, a, k;
+function apiHeaders() {
+    return tabSessionId ? { "X-Tab-Session": tabSessionId } : {};
+}
 
-    b[c] = b[c] || {};
+async function fetchJson(path) {
+    const response = await fetch(path, {
+        headers: apiHeaders(),
+        credentials: "same-origin",
+        cache: "no-store",
+    });
+    if (!response.ok) {
+        if (response.status === 401) {
+            throw new Error("Your sign-in session has expired. Sign in again.");
+        }
+        throw new Error(`Server returned ${response.status}.`);
+    }
+    return response.json();
+}
 
-    const d = (b[c].maps = b[c].maps || {});
+function formatTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Time unavailable";
+    return new Intl.DateTimeFormat("en-AU", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+    }).format(date);
+}
 
-    const r = new Set();
-    const e = new URLSearchParams();
+function makeBadge(text, modifier = "") {
+    const badge = document.createElement("span");
+    badge.className = `status-badge ${modifier}`.trim();
+    badge.textContent = text;
+    return badge;
+}
 
-    const u = () =>
-        h ||
-        (h = new Promise(async (f, n) => {
-            a = m.createElement("script");
+function showEmpty(container, message) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = message;
+    container.replaceChildren(empty);
+}
 
-            e.set("libraries", [...r] + "");
+function renderDrones(drones) {
+    elements.totalDrones.textContent = String(drones.length);
+    elements.activeDrones.textContent = String(
+        drones.filter((drone) => drone.status !== "idle").length,
+    );
+    elements.offlineDrones.textContent = String(
+        drones.filter((drone) => drone.connection === "offline").length,
+    );
 
-            for (k in g) {
-                e.set(
-                    k.replace(/[A-Z]/g, (t) => "_" + t[0].toLowerCase()),
-                    g[k],
-                );
-            }
+    if (drones.length === 0) {
+        showEmpty(elements.fleetList, "The simulator has no drones configured.");
+        updateMapMarkers([]);
+        return;
+    }
 
-            e.set("callback", c + ".maps." + q);
+    const cards = drones.map((drone) => {
+        const card = document.createElement("article");
+        card.className = "fleet-card";
 
-            a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+        const heading = document.createElement("div");
+        heading.className = "fleet-card-heading";
+        const name = document.createElement("strong");
+        name.textContent = drone.id;
+        heading.append(name);
+        heading.append(
+            makeBadge(
+                drone.connection,
+                drone.connection === "offline" ? "is-alert" : "is-ok",
+            ),
+        );
 
-            d[q] = f;
+        const route = document.createElement("p");
+        route.className = "fleet-card-route";
+        route.textContent = drone.destination
+            ? `${drone.payload ?? "Delivery"} → ${drone.destination}`
+            : drone.status === "idle"
+              ? "At supply hub"
+              : drone.status;
 
-            a.onerror = () => {
-                h = n(Error(p + " could not load."));
-            };
+        const details = document.createElement("div");
+        details.className = "fleet-card-details";
+        const status = document.createElement("span");
+        status.textContent = drone.status;
+        const batteryGroup = document.createElement("span");
+        batteryGroup.className = "battery-details";
+        batteryGroup.textContent = `Battery ${drone.battery}%`;
+        details.append(status, batteryGroup);
 
-            a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+        card.append(heading, route, details);
+        return card;
+    });
 
-            m.head.append(a);
-        }));
+    elements.fleetList.replaceChildren(...cards);
+    updateMapMarkers(drones);
+}
 
-    if (d[l]) {
-        console.warn(p + " only loads once.");
+function renderEvents(events) {
+    if (events.length === 0) {
+        showEmpty(elements.eventList, "No simulator events yet. New events will appear here.");
+        return;
+    }
+
+    const cards = events.map((event) => {
+        const card = document.createElement("article");
+        card.className = `event-card${event.level === "alert" ? " is-alert" : event.level === "ok" ? " is-ok" : ""}`;
+
+        const heading = document.createElement("div");
+        heading.className = "event-card-heading";
+        const source = document.createElement("strong");
+        source.textContent = `${event.droneId} · ${event.type}`;
+        const time = document.createElement("time");
+        time.dateTime = event.time;
+        time.textContent = formatTime(event.time);
+        heading.append(source, time);
+
+        const message = document.createElement("p");
+        message.textContent = event.message;
+        card.append(heading, message);
+        return card;
+    });
+
+    elements.eventList.replaceChildren(...cards);
+}
+
+function updateConnectionState(isConnected, message = "") {
+    elements.connection.textContent = isConnected ? "Connected" : "Connection issue";
+    elements.connection.classList.toggle("is-connected", isConnected);
+    elements.connection.classList.toggle("is-error", !isConnected);
+    elements.dashboardMessage.hidden = !message;
+    elements.dashboardMessage.textContent = message;
+}
+
+async function refreshDashboard() {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
+
+    const [droneResult, eventResult] = await Promise.allSettled([
+        fetchJson("/api/drones"),
+        fetchJson(`/api/events?limit=${EVENT_LIMIT}`),
+    ]);
+    const errors = [];
+
+    if (droneResult.status === "fulfilled") {
+        renderDrones(Array.isArray(droneResult.value.drones) ? droneResult.value.drones : []);
     } else {
-        d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n));
+        errors.push(`Fleet data: ${droneResult.reason.message}`);
+    }
+
+    if (eventResult.status === "fulfilled") {
+        renderEvents(Array.isArray(eventResult.value.events) ? eventResult.value.events : []);
+    } else {
+        errors.push(`Events: ${eventResult.reason.message}`);
+    }
+
+    const connected = errors.length === 0;
+    updateConnectionState(connected, errors.join(" "));
+    if (connected) {
+        elements.updatedAt.textContent = `Updated ${formatTime(new Date())}`;
+    }
+    refreshInProgress = false;
+}
+
+function updateMapMarkers(drones) {
+    if (!map) return;
+
+    const currentIds = new Set();
+    const bounds = new google.maps.LatLngBounds();
+
+    for (const drone of drones) {
+        const latitude = Number(drone.latitude);
+        const longitude = Number(drone.longitude);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+
+        currentIds.add(drone.id);
+        const position = { lat: latitude, lng: longitude };
+        let marker = mapMarkers.get(drone.id);
+        if (!marker) {
+            marker = new google.maps.Marker({
+                map,
+                position,
+                title: `${drone.id} · ${drone.status}`,
+                label: { text: drone.id.replace("DRN-", ""), color: "#fff" },
+            });
+            marker.addListener("click", () => {
+                const details = document.createElement("div");
+                const title = document.createElement("strong");
+                title.textContent = drone.id;
+                const status = document.createElement("p");
+                status.textContent = `${drone.status} · ${drone.connection} · ${drone.battery}% battery`;
+                details.append(title, status);
+                infoWindow.setContent(details);
+                infoWindow.open({ map, anchor: marker });
+            });
+            mapMarkers.set(drone.id, marker);
+        } else {
+            marker.setPosition(position);
+            marker.setTitle(`${drone.id} · ${drone.status}`);
+        }
+        bounds.extend(position);
+    }
+
+    for (const [id, marker] of mapMarkers) {
+        if (!currentIds.has(id)) {
+            marker.setMap(null);
+            mapMarkers.delete(id);
+        }
+    }
+
+    if (!hasCenteredMap && !bounds.isEmpty()) {
+        map.fitBounds(bounds, 48);
+        hasCenteredMap = true;
     }
 }
+
+async function initializeMap() {
+    try {
+        await loadGoogleMaps();
+        const { Map, InfoWindow } = await google.maps.importLibrary("maps");
+        map = new Map(document.querySelector("#map"), {
+            center: { lat: -37.8136, lng: 144.9631 },
+            zoom: 11,
+            mapTypeControl: true,
+            streetViewControl: false,
+            fullscreenControl: true,
+        });
+        infoWindow = new InfoWindow();
+        updateMapMarkers([]);
+    } catch (error) {
+        console.error("Could not initialize the drone map:", error);
+        elements.mapFallback.hidden = false;
+    }
+}
+
+function loadGoogleMaps() {
+    if (window.google?.maps?.importLibrary) {
+        return Promise.resolve();
+    }
+
+    const callbackName = "__mddGoogleMapsReady";
+    return new Promise((resolve, reject) => {
+        window[callbackName] = () => {
+            delete window[callbackName];
+            resolve();
+        };
+
+        const script = document.createElement("script");
+        const parameters = new URLSearchParams({
+            key: GOOGLE_MAPS_API_KEY,
+            v: "weekly",
+            callback: callbackName,
+        });
+        script.src = `https://maps.googleapis.com/maps/api/js?${parameters}`;
+        script.async = true;
+        script.onerror = () => {
+            delete window[callbackName];
+            reject(new Error("Google Maps JavaScript API failed to load."));
+        };
+        document.head.append(script);
+    });
+}
+
+initializeMap();
+refreshDashboard();
+window.setInterval(refreshDashboard, API_REFRESH_MS);

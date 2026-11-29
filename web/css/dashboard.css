@@ -1,102 +1,287 @@
-/* Dashboard page layout and content styles (navbar styles are in global.css) */
-
-.dash-map{
-      background-image: url(../resource/Gemini_Generated_Image_wntgbmwntgbmwntg.jpg);
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: cover;
-      width: 55vw;
-      height: 90vh;
-      border-radius: 2rem;
-      border-style: groove;
-      border-color: black;
-      border-width: 0.1rem;
-      
-}
-.outer-contain{
-      width: 90vw;
-      height: 90vh;
-      margin: 0 auto;
-      display: flex;
-      border-width: 0.1rem;
-      justify-self: center;
-      align-self: center;
-      justify-content: space-evenly;
-      
-}
-.half{
-      width: 25vw;
-      height: 90vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-}
-.notification{
-      width: inherit;
-      height: 25vh;
-      background-color: aliceblue;
-      border-radius: 2rem;
-      border-style: groove;
-      border-color: black;
-}
-.approve-center{
-      width: inherit;
-      height: 25vh;
-      background-color: aliceblue;
-      border-radius: 2rem;
-      border-style: groove;
-      border-color: black;
-}
-.general-info{
-      width: inherit;
-      height: 25vh;
-      background-color: aliceblue;
-      border-radius: 2rem;
-      border-style: groove;
-      border-color: black;
-}
-/* fleet status rows: label on the left, value on the right */
-.info-row h4{
-      margin: 0;
+.dashboard-layout {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(21rem, 0.9fr);
+    gap: 1rem;
+    width: min(96vw, 1600px);
+    height: min(76vh, 720px);
+    min-height: 32rem;
+    margin: 0 auto;
+    padding: 0;
 }
 
-/* small screens: stack the map above the three boxes */
-@media (max-width: 50rem) {
-      .outer-contain,
-      .half{
-            height: auto;
-            flex-direction: column;
-            gap: 1rem;
-      }
-      .dash-map,
-      .half{
-            width: 90vw;
-      }
-      .dash-map{
-            height: 50vh;
-      }
-}
-body {
+.map-panel {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
-    margin: 0;
-}
-
-/* Map occupies the remaining space */
-main {
-    position: relative;
-    flex: 1;
+    min-width: 0;
     min-height: 0;
-    width: 100%;
-    padding: 10px;
-    box-sizing: border-box;
 }
 
-/* Google Maps */
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.panel-heading .panel-title {
+    margin-bottom: 0;
+}
+
+.eyebrow {
+    margin: 0 0 0.25rem;
+}
+
 #map {
-    position: relative;
+    flex: 1;
     width: 100%;
+    min-height: 0;
+    margin-top: 1rem;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: linear-gradient(145deg, #dceef2, #eef4f6);
+}
+
+.map-fallback {
+    margin: 0.65rem 0 0;
+    color: #755516;
+    font-size: 0.85rem;
+}
+
+.connection-state,
+.live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #526b78;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.connection-state::before,
+.live-indicator::before {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #d29b36;
+    content: "";
+}
+
+.connection-state.is-connected::before,
+.live-indicator::before {
+    background: #3b9c84;
+}
+
+.connection-state.is-error::before {
+    background: #b84640;
+}
+
+.dashboard-sidebar {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    min-height: 0;
+    min-width: 0;
+}
+
+.fleet-summary,
+.fleet-panel,
+.events-panel {
+    min-height: 0;
+}
+
+.updated-at {
+    color: #6b7d8b;
+    font-size: 0.7rem;
+    text-align: right;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+}
+
+.summary-card {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.7rem;
+    border-radius: 0.85rem;
+    background: #f2f7fa;
+}
+
+.summary-card span {
+    color: #607785;
+    font-size: 0.68rem;
+}
+
+.summary-card strong {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.dashboard-message {
+    margin: 0.65rem 0 0;
+    color: #a33b37;
+    font-size: 0.8rem;
+}
+
+.live-list {
+    display: grid;
+    gap: 0.55rem;
+    max-height: 100%;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+}
+
+.fleet-panel .panel-title,
+.events-panel .panel-heading {
+    margin-bottom: 0.7rem;
+}
+
+.fleet-card,
+.event-card {
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border-radius: 0.85rem;
+    background: #fff;
+}
+
+.fleet-card-heading,
+.event-card-heading,
+.fleet-card-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.fleet-card-heading strong,
+.event-card-heading strong {
+    font-size: 0.85rem;
+}
+
+.fleet-card-details,
+.event-card time {
+    margin-top: 0.35rem;
+    color: #6b7d8b;
+    font-size: 0.72rem;
+}
+
+.fleet-card-route,
+.event-card p {
+    margin: 0.35rem 0 0;
+    color: #526b78;
+    font-size: 0.76rem;
+    line-height: 1.35;
+}
+
+.battery-track {
+    width: 3.5rem;
+    height: 0.38rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #e5edf1;
+}
+
+.battery-fill {
     height: 100%;
-    min-height: 400px;
+    border-radius: inherit;
+    background: #3b9c84;
+}
+
+.battery-fill.is-low {
+    background: #c17b32;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.5rem;
+    border-radius: 1rem;
+    background: #e8f4fa;
+    color: #15779b;
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status-badge.is-alert {
+    background: #fbe9e8;
+    color: #a33b37;
+}
+
+.status-badge.is-ok {
+    background: #e3f4ee;
+    color: #2f7d69;
+}
+
+.event-card.is-alert {
+    border-left: 0.2rem solid #b84640;
+}
+
+.event-card.is-ok {
+    border-left: 0.2rem solid #3b9c84;
+}
+
+.empty-state {
+    margin: 0;
+    padding: 0.75rem;
+    color: #6b7d8b;
+    font-size: 0.82rem;
+}
+
+@media (max-width: 900px) {
+    .dashboard-layout {
+        grid-template-columns: minmax(0, 1fr);
+        width: min(94vw, 45rem);
+        height: auto;
+        min-height: 0;
+    }
+
+    .map-panel {
+        height: clamp(16rem, 36vh, 22rem);
+        min-height: 0;
+    }
+
+    #map {
+        min-height: 0;
+    }
+
+    .dashboard-sidebar {
+        grid-template-rows: auto minmax(14rem, auto) minmax(14rem, auto);
+        min-height: 0;
+    }
+
+    .fleet-panel,
+    .events-panel {
+        max-height: 25rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .dashboard-layout {
+        width: 92vw;
+    }
+
+    .map-panel {
+        height: clamp(16rem, 36vh, 20rem);
+        min-height: 0;
+        padding: 1rem;
+    }
+
+    #map {
+        min-height: 0;
+    }
+
+    .summary-card {
+        padding: 0.55rem;
+    }
+
+    .summary-card span {
+        font-size: 0.62rem;
+    }
 }
