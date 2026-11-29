@@ -1,3 +1,7 @@
+const tabSessionId = sessionStorage.getItem("mdd_tab_session");
+const locationsUrl = new URL("/api/device-locations", location.origin);
+if (tabSessionId) locationsUrl.searchParams.set("tab", tabSessionId);
+const source = new EventSource(locationsUrl);
 const GOOGLE_API_KEY = "AIzaSyBpr3lDoX-eZ0zcNjrphmrU7BoHU6-8hz8";
 
 document.addEventListener("DOMContentLoaded", async () => {
