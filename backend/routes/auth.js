@@ -58,6 +58,13 @@ database.exec(`
         tab_hash TEXT NOT NULL,
         PRIMARY KEY (token_hash, tab_hash)
     );
+    CREATE TABLE IF NOT EXISTS account_profiles (
+        email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE,
+        display_name TEXT NOT NULL DEFAULT '',
+        role TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL DEFAULT '',
+        updated_at INTEGER NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS sessions_expires_at_idx
         ON sessions(expires_at);
 `);
@@ -92,6 +99,18 @@ const deleteSession = database.prepare(
 const deleteExpiredSessions = database.prepare(
     "DELETE FROM sessions WHERE expires_at <= ?",
 );
+const findAccountProfile = database.prepare(
+    "SELECT * FROM account_profiles WHERE email = ?",
+);
+const saveAccountProfile = database.prepare(`
+    INSERT INTO account_profiles (email, display_name, role, phone, updated_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(email) DO UPDATE SET
+        display_name = excluded.display_name,
+        role = excluded.role,
+        phone = excluded.phone,
+        updated_at = excluded.updated_at
+`);
 
 function normalizeEmail(email) {
     return typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -548,6 +567,65 @@ async function handleLogin(req, res) {
     sendJson(res, 200, { authenticated: true, user: { email } });
 }
 
+async function handleAccountProfile(req, res) {
+    const user = getAuthenticatedTabUser(req);
+    if (!user) {
+        sendJson(res, 401, { error: "Authentication required." });
+        return;
+    }
+
+    if (req.method === "GET") {
+        const profile = findAccountProfile.get(user.email);
+        sendJson(res, 200, {
+            profile: {
+                email: user.email,
+                displayName: profile?.display_name ?? "",
+                role: profile?.role ?? "",
+                phone: profile?.phone ?? "",
+            },
+        });
+        return;
+    }
+
+    if (req.method === "PUT" || req.method === "POST") {
+        if (!hasTrustedOrigin(req)) {
+            sendJson(res, 403, { error: "Request origin is not allowed." });
+            return;
+        }
+
+        let body;
+        try {
+            body = await readJson(req);
+        } catch (error) {
+            sendJson(res, 400, { error: error.message });
+            return;
+        }
+
+        const displayName = typeof body?.displayName === "string"
+            ? body.displayName.trim().slice(0, 100)
+            : "";
+        const role = typeof body?.role === "string"
+            ? body.role.trim().slice(0, 100)
+            : "";
+        const phone = typeof body?.phone === "string"
+            ? body.phone.trim().slice(0, 40)
+            : "";
+
+        if (!displayName || !role || !phone) {
+            sendJson(res, 400, { error: "All fields are required." });
+            return;
+        }
+
+        saveAccountProfile.run(user.email, displayName, role, phone, Date.now());
+        sendJson(res, 200, {
+            profile: { email: user.email, displayName, role, phone },
+        });
+        return;
+    }
+
+    sendJson(res, 405, { error: "Method not allowed." });
+}
+
 export async function HandleAuth(req, res, pathname) {
     if (req.method === "POST" && pathname === "/api/auth/login") {
         await handleLogin(req, res);
@@ -579,6 +657,11 @@ export async function HandleAuth(req, res, pathname) {
         }
         clearSessionCookie(res, req);
         sendJson(res, 200, { authenticated: false });
+        return;
+    }
+
+    if (pathname === "/api/auth/profile" && (req.method === "GET" || req.method === "POST" || req.method === "PUT")) {
+        await handleAccountProfile(req, res);
         return;
     }
 

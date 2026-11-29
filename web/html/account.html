@@ -4,49 +4,69 @@
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Account</title>
-      <link rel="stylesheet" href="../css/account.css">
       <link rel="stylesheet" href="../css/global.css">
+      <link rel="stylesheet" href="../css/account.css">
+      <script src="../scripts/account.js" defer></script>
 </head>
-<nav>
-      <div class="menu">
-            <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
-            <button class="menu-button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">DashBoard</span></button>            <button class="menu-button" onclick="window.location.href='log.html'"><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
-            <button class="menu-button" onclick="window.location.href='setting.html'"><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
-            <button class="menu-button" disabled><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>
-      </div>
-</nav>
 <body>
-      <div class="outer-container">
+      <nav aria-label="Primary navigation">
+            <div class="menu">
+                  <button class="menu-img" type="button" aria-label="Open menu"><img src="../resource/bars-solid-full.svg" alt=""></button>
+                  <button class="menu-button" onclick="window.location.href='dashboard.html'"><img src="../resource/house-solid-full.svg" alt=""><span class="reveal">DashBoard</span></button>
+                  <button class="menu-button" onclick="window.location.href='log.html'"><img src="../resource/clock-rotate-left-solid-full.svg" alt=""><span class="reveal">Logs</span></button>
+                  <button class="menu-button" onclick="window.location.href='setting.html'"><img src="../resource/gear-solid-full.svg" alt=""><span class="reveal">Settings</span></button>
+                  <button class="menu-button" disabled aria-current="page"><img src="../resource/user-solid-full.svg" alt=""><span class="reveal">Account</span></button>
+            </div>
+      </nav>
+
+      <main class="outer-container">
             <div class="profile-pic panel">
-                  <img src="../user/ronald.jpg" alt="Profile picture" class="pic">
+                  <img src="../user/ronald.jpg" alt="Profile picture" class="pic" id="profile-picture">
                   <div>
-                        <h2 class="panel-title">name</h2>
-                        <p class="eyebrow">role</p>
+                        <h2 class="panel-title" id="profile-name">Account name</h2>
+                        <p class="eyebrow" id="profile-role">Role</p>
                   </div>
-                  <button class="btn" onclick="">Change photo</button> <!--click and upload a new photo-->
+                  <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp" hidden>
+                  <button class="btn" type="button" id="change-photo">Change photo</button>
             </div>
 
             <div class="info panel">
                   <p class="eyebrow">ACCOUNT</p>
-                  <h2 class="panel-title">Account details</h2>
-                  <!--dynamic fill with js and below is a temp for each-->
-                  <div class="item">
-                        <div class="content">
-                              <h4>label</h4>
-                              <h3>value</h3>
+                  <h2 class="panel-title">Personal details</h2>
+
+                  <form id="profile-form">
+                        <label class="detail-field" for="display-name">
+                              <span>Name</span>
+                              <input class="field" id="display-name" name="displayName" type="text" maxlength="100" autocomplete="name" required>
+                        </label>
+                        <label class="detail-field" for="role">
+                              <span>Role</span>
+                              <input class="field" id="role" name="role" type="text" maxlength="100" autocomplete="organization-title" required>
+                        </label>
+                        <label class="detail-field" for="phone">
+                              <span>Phone</span>
+                              <input class="field" id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" required>
+                        </label>
+                        <label class="detail-field" for="email">
+                              <span>Email</span>
+                              <input class="field" id="email" name="email" type="email" autocomplete="email" readonly>
+                        </label>
+                        <div class="profile-actions">
+                              <button class="btn" type="submit" id="save-profile">Save changes</button>
+                              <button class="btn btn-decline" type="button" id="logout">Sign out</button>
                         </div>
-                  </div>
+                        <p class="form-message" id="profile-message" aria-live="polite"></p>
+                  </form>
 
                   <h2 class="panel-title section-gap">Recent sign-ins</h2>
-                  <!--dynamic fill with js and below is a temp for each-->
                   <div class="item">
                         <div class="content">
-                              <h3>time</h3>
-                              <h4>device</h4>
+                              <h3 id="sign-in-time">This session</h3>
+                              <h4>Current browser tab</h4>
                         </div>
-                        <span class="badge badge-ok">status</span>
+                        <span class="badge badge-ok">Active</span>
                   </div>
             </div>
-      </div>
+      </main>
 </body>
 </html>

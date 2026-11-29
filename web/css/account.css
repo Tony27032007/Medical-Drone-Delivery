@@ -1,13 +1,14 @@
 .outer-container{
-      width: 90vw;
-      height: 90vh;
+      width: min(90vw, 72rem);
+      min-height: calc(100vh - 10vh);
       margin: 0 auto;
-      display: flex;
-      justify-content: space-evenly;
+      display: grid;
+      grid-template-columns: minmax(14rem, 0.35fr) minmax(0, 0.65fr);
+      gap: 1.25rem;
+      align-items: start;
 }
 .profile-pic{
-      width: 30vw;
-      height: 90vh;
+      min-height: 28rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -16,12 +17,11 @@
       text-align: center;
 }
 .info{
-      width: 50vw;
-      height: 90vh;
+      min-height: 28rem;
 }
 .pic{
-      width: 15vw;
-      height: 15vw;
+      width: min(15rem, 18vw);
+      height: min(15rem, 18vw);
       min-width: 8rem;
       min-height: 8rem;
       border: 0.4rem solid #fff;
@@ -34,14 +34,64 @@
 
 @media (max-width: 50rem) {
       .outer-container{
-            height: auto;
-            flex-direction: column;
-            align-items: center;
+            width: calc(100vw - 2rem);
+            min-height: auto;
+            grid-template-columns: 1fr;
             gap: 1rem;
       }
       .profile-pic,
       .info{
-            width: 90vw;
-            height: auto;
+            width: 100%;
+            min-height: 0;
+      }
+      .profile-pic {
+            padding-block: 2rem;
+      }
+}
+
+#profile-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+}
+.detail-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      color: #4a839c;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+}
+.detail-field .field {
+      width: 100%;
+      box-sizing: border-box;
+}
+.detail-field .field[readonly] {
+      background-color: #edf3f6;
+      color: #607783;
+}
+.profile-actions,
+.form-message {
+      grid-column: 1 / -1;
+}
+.profile-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+}
+.form-message {
+      min-height: 1.1rem;
+      margin: 0;
+      color: #2f7d69;
+      font-size: 0.82rem;
+}
+.form-message.error {
+      color: #a33b37;
+}
+
+@media (max-width: 50rem) {
+      #profile-form {
+            grid-template-columns: 1fr;
       }
 }
