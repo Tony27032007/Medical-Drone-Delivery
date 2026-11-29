@@ -5,15 +5,63 @@ import {
     NetworkAvailabilityAPI,
     GetAddressAPI,
 } from "./externalApis.js";
+import { getDrones, getEvents } from "../simulator.js";
 
 // API Handler
 export async function HandleAPIs(req, res, url) {
     const routes = {
         "/api/device-locations": GetLocationData,
         "/api/notification-destination": NotificationHandler,
+        "/api/drones": GetDrones,
+        "/api/events": GetEvents,
     };
     const handler = routes[url];
+    if (!handler) {
+        sendJson(res, 404, { error: "Not found." });
+        return;
+    }
     await handler(req, res);
+}
+
+// Same JSON reply helper as routes/auth.js
+function sendJson(res, status, value) {
+    res.writeHead(status, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    });
+    res.end(JSON.stringify(value));
+}
+
+// Handler for the route: /api/drones
+// Current status of every simulated drone
+/**
+ * @param { IncomingMessage } req
+ * @param { ServerResponse } res
+ */
+export function GetDrones(req, res) {
+    if (req.method !== "GET") {
+        sendJson(res, 405, { error: "Method not allowed." });
+        return;
+    }
+    sendJson(res, 200, { drones: getDrones() });
+}
+
+// Handler for the route: /api/events
+// Event history, newest first. Optional ?limit=20
+/**
+ * @param { IncomingMessage } req
+ * @param { ServerResponse } res
+ */
+export function GetEvents(req, res) {
+    if (req.method !== "GET") {
+        sendJson(res, 405, { error: "Method not allowed." });
+        return;
+    }
+    const limit = Number(new URL(req.url, "http://localhost").searchParams.get("limit"));
+    sendJson(res, 200, {
+        events: getEvents(Number.isInteger(limit) && limit > 0 ? limit : 50),
+    });
 }
 
 const NOTIFICATION_DESTINATION = null;
